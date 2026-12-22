@@ -74,11 +74,16 @@ cp .env-example .env
 
 Edite o `.env` raiz com os dados desejados:
 ```ini
+# Configurações de Domínio
+APP_DOMAIN=clinuario.local
+APP_URL=http://clinuario.local
+CENTRAL_DOMAIN=clinuario.local
+
 # Configurações do Banco de Dados
 DATABASE_CONNECTION=pgsql
 DATABASE_HOST=db
 DATABASE_PORT=5432
-DATABASE_DATABASE=webclinic
+DATABASE_DATABASE=clinuario
 DATABASE_USER=postgres
 DATABASE_PASSWORD=postgres
 
@@ -87,7 +92,7 @@ GITHUB_TOKEN=seu_token_aqui
 ```
 
 ### 3. Configurar a Resolução de DNS Local (Hosts)
-A aplicação utiliza arquitetura multi-tenant com domínios locais (`webclinic.local`, `matriz.webclinic.local`).
+A aplicação utiliza arquitetura multi-tenant com domínios locais (`clinuario.local`, `matriz.clinuario.local`).
 
 #### No Windows:
 Execute com o botão direito -> **Executar como Administrador** o arquivo:
@@ -102,7 +107,7 @@ chmod +x setup-hosts.sh
 ./setup-hosts.sh
 ```
 
-*(O script registrará `127.0.0.1 appweb.local webclinic.local matriz.webclinic.local` no seu arquivo `hosts`).*
+*(O script registrará `127.0.0.1 appweb.local clinuario.local matriz.clinuario.local` no seu arquivo `hosts`).*
 
 ---
 
@@ -139,7 +144,7 @@ Certifique-se de que a conexão do banco aponta para o host do contêiner (`db`)
 DB_CONNECTION=pgsql
 DB_HOST=db
 DB_PORT=5432
-DB_DATABASE=webclinic
+DB_DATABASE=clinuario
 DB_USERNAME=postgres
 DB_PASSWORD=postgres
 ```
@@ -159,7 +164,7 @@ Execute o comando interativo do WebClinic para criar a empresa/clínica matriz e
 ```bash
 docker compose exec app php artisan create:su
 ```
-*(O comando criará o tenant ID 1000, o domínio `matriz.webclinic.local` e migrará o banco de dados do tenant `clinica_webclinic`).*
+*(O comando criará o tenant ID 1000, o domínio `matriz.clinuario.local` e migrará o banco de dados do tenant `clinica_clinuario`).*
 
 ---
 
@@ -169,9 +174,9 @@ Com os contêineres em execução, os serviços estão disponíveis em:
 
 | Serviço | URL | Descrição |
 | :--- | :--- | :--- |
-| **Central / Landing** | [http://webclinic.local](http://webclinic.local) | Domínio principal da plataforma |
-| **Tenant Matriz (Login)** | [http://matriz.webclinic.local](http://matriz.webclinic.local) | Acesso direto à clínica/tenant Matriz |
-| **Porta Alternativa Apache** | [http://matriz.webclinic.local:8080](http://matriz.webclinic.local:8080) | Mapeamento alternativo para porta 8080 |
+| **Central / Landing** | [http://clinuario.local](http://clinuario.local) | Domínio principal da plataforma |
+| **Tenant Matriz (Login)** | [http://matriz.clinuario.local](http://matriz.clinuario.local) | Acesso direto à clínica/tenant Matriz |
+| **Porta Alternativa Apache** | [http://matriz.clinuario.local:8080](http://matriz.clinuario.local:8080) | Mapeamento alternativo para porta 8080 |
 | **PostgreSQL** | `localhost:5432` (externo) / `db:5432` (interno) | Acesso via DBeaver, pgAdmin, HeidiSQL |
 
 ---

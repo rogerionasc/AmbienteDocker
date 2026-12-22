@@ -16,7 +16,7 @@ echo    Configuracao de DNS / Hosts Locais (Windows)
 echo ======================================================
 echo.
 
-set DOMAINS=appweb.local webclinic.local matriz.webclinic.local
+set DOMAINS=appweb.local clinuario.local matriz.clinuario.local
 
 for %%d in (%DOMAINS%) do (
     findstr /i /c:"%%d" "%HOSTS_FILE%" >nul 2>&1

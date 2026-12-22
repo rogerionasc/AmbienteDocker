@@ -28,6 +28,9 @@ services:
     restart: unless-stopped
     environment:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
+      APP_DOMAIN: ${APP_DOMAIN:-clinuario.local}
+      APP_URL: ${APP_URL:-http://clinuario.local}
+      CENTRAL_DOMAIN: ${CENTRAL_DOMAIN:-clinuario.local}
       DB_CONNECTION: ${DATABASE_CONNECTION:-pgsql}
       DB_HOST: ${DATABASE_HOST:-db}
       DB_PORT: ${DATABASE_PORT:-5432}
@@ -47,8 +50,12 @@ services:
         fi &&
         cd /var/www/html/appWeb &&
         if [ ! -f .env ]; then cp .env.example .env; fi &&
-        echo '=== Sincronizando variaveis de banco no appWeb/.env ===' &&
+        echo '=== Sincronizando variaveis de ambiente no appWeb/.env ===' &&
         set_env() { if grep -q \"^$$1=\" .env; then sed -i \"s|^$$1=.*|$$1=$$2|\" .env; else echo \"$$1=$$2\" >> .env; fi; };
+        set_env APP_DOMAIN \"$$APP_DOMAIN\" &&
+        set_env APP_URL \"$$APP_URL\" &&
+        set_env CENTRAL_DOMAIN \"$$CENTRAL_DOMAIN\" &&
+        set_env SANCTUM_STATEFUL_DOMAINS \"$${APP_DOMAIN},*.$${APP_DOMAIN},localhost,localhost:8000,*.localhost,*.localhost:8000\" &&
         set_env DB_CONNECTION \"$$DB_CONNECTION\" &&
         set_env DB_HOST \"$$DB_HOST\" &&
         set_env DB_PORT \"$$DB_PORT\" &&
