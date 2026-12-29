@@ -31,7 +31,6 @@ services:
       APP_DOMAIN: ${APP_DOMAIN:-clinuario.local}
       APP_URL: ${APP_URL:-http://clinuario.local}
       CENTRAL_DOMAIN: ${CENTRAL_DOMAIN:-clinuario.local}
-      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-}
       DB_CONNECTION: ${DATABASE_CONNECTION:-pgsql}
       DB_HOST: ${DATABASE_HOST:-db}
       DB_PORT: ${DATABASE_PORT:-5432}
@@ -57,9 +56,7 @@ services:
         set_env APP_URL \"$$APP_URL\" &&
         set_env CENTRAL_DOMAIN \"$$CENTRAL_DOMAIN\" &&
         set_env SANCTUM_STATEFUL_DOMAINS \"$${APP_DOMAIN},*.$${APP_DOMAIN},localhost,localhost:8000,*.localhost,*.localhost:8000\" &&
-        if [ -n \"$$SESSION_SECURE_COOKIE\" ]; then
-          set_env SESSION_SECURE_COOKIE \"$$SESSION_SECURE_COOKIE\";
-        elif echo \"$$APP_URL\" | grep -q '^https://'; then
+        if echo \"$$APP_URL\" | grep -q '^https://'; then
           set_env SESSION_SECURE_COOKIE 'true';
         else
           set_env SESSION_SECURE_COOKIE 'false';
