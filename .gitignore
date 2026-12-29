@@ -18,3 +18,12 @@ appWeb/
 *.log
 .idea/
 .vscode/
+
+# Certificados SSL e chaves privadas (nunca versionar)
+certs/*
+!certs/.gitkeep
+ssl/
+*.pem
+*.key
+*.crt
+*.csr

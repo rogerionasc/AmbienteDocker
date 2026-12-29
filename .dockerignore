@@ -26,3 +26,13 @@ appWeb/**
 *.log
 .idea
 .vscode
+
+# Certificados SSL e chaves privadas (montados via volume :ro em runtime)
+certs
+certs/**
+ssl
+ssl/**
+*.pem
+*.key
+*.crt
+*.csr

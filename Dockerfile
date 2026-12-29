@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gd \
         intl \
         opcache \
-    && a2enmod rewrite deflate expires headers \
+    && a2enmod rewrite deflate expires headers ssl socache_shmcb \
     && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -39,8 +39,10 @@ RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
 # 3. Composer oficial
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# 4. Configuração do VirtualHost do Apache
+# 4. Configuração dos VirtualHosts do Apache (HTTP e HTTPS)
 COPY ./000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY ./default-ssl.conf /etc/apache2/sites-available/default-ssl.conf
+RUN mkdir -p /etc/apache2/ssl
 
 # 5. Otimizações de configuração do PHP e OPcache para Laravel
 RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini && { \
@@ -55,4 +57,4 @@ RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini && { \
 
 WORKDIR /var/www/html/appWeb
 
-EXPOSE 80
+EXPOSE 80 443

@@ -72,7 +72,12 @@ services:
           npm install &&
           npm run build;
         fi &&
-        php artisan key:generate --force &&
+        if ! grep -qE '^APP_KEY=.+' .env; then
+          echo '=== Gerando chave da aplicacao (APP_KEY) ===' &&
+          php artisan key:generate --force;
+        else
+          echo '=== APP_KEY ja configurada, preservando chave existente ===';
+        fi &&
         echo '=== Executando migracoes do banco central ===' &&
         for i in $$(seq 1 30); do
           php artisan migrate --force && break || { echo 'Aguardando banco de dados inicializar...'; sleep 2; };
@@ -86,6 +91,14 @@ services:
         touch /var/www/html/appWeb/storage/logs/laravel.log &&
         chown -R www-data:www-data /var/www/html/appWeb/storage /var/www/html/appWeb/bootstrap/cache &&
         chmod -R 777 /var/www/html/appWeb/storage /var/www/html/appWeb/bootstrap/cache &&
+        if [ -f /etc/apache2/ssl/origin.pem ] && [ -f /etc/apache2/ssl/origin.key ]; then
+          echo '=== Certificado SSL detectado: ativando HTTPS na porta 443 ===' &&
+          a2ensite default-ssl.conf >/dev/null;
+        else
+          echo '=== Certificado SSL nao encontrado em /etc/apache2/ssl: iniciando apenas HTTP (porta 80) ===' &&
+          a2dissite default-ssl.conf >/dev/null 2>&1 || true;
+        fi &&
+        apache2ctl configtest &&
         echo '=== Iniciando Servidor Apache ===' &&
         apache2-foreground
       "
@@ -93,10 +106,12 @@ services:
       - network-webclinic
     ports:
       - "80:80"
+      - "443:443"
       - "8080:80"
     working_dir: /var/www/html/appWeb
     volumes:
       - ./appWeb:/var/www/html/appWeb
+      - ${SSL_CERTS_DIR:-./certs}:/etc/apache2/ssl:ro
     depends_on:
       - db
     tty: true
