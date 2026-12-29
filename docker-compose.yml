@@ -93,6 +93,7 @@ services:
         chmod -R 777 /var/www/html/appWeb/storage /var/www/html/appWeb/bootstrap/cache &&
         if [ -f /etc/apache2/ssl/origin.pem ] && [ -f /etc/apache2/ssl/origin.key ]; then
           echo '=== Certificado SSL detectado: ativando HTTPS na porta 443 ===' &&
+          a2enmod ssl socache_shmcb >/dev/null &&
           a2ensite default-ssl.conf >/dev/null;
         else
           echo '=== Certificado SSL nao encontrado em /etc/apache2/ssl: iniciando apenas HTTP (porta 80) ===' &&
@@ -111,6 +112,8 @@ services:
     working_dir: /var/www/html/appWeb
     volumes:
       - ./appWeb:/var/www/html/appWeb
+      - ./000-default.conf:/etc/apache2/sites-available/000-default.conf:ro
+      - ./default-ssl.conf:/etc/apache2/sites-available/default-ssl.conf:ro
       - ${SSL_CERTS_DIR:-./certs}:/etc/apache2/ssl:ro
     depends_on:
       - db
