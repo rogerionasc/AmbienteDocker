@@ -72,7 +72,7 @@ services:
           npm install &&
           npm run build;
         fi &&
-        if ! grep -qE '^APP_KEY=.+' .env; then
+        if ! grep -qE '^APP_KEY=[^[:space:]]+' .env; then
           echo '=== Gerando chave da aplicacao (APP_KEY) ===' &&
           php artisan key:generate --force;
         else
@@ -91,6 +91,8 @@ services:
         touch /var/www/html/appWeb/storage/logs/laravel.log &&
         chown -R www-data:www-data /var/www/html/appWeb/storage /var/www/html/appWeb/bootstrap/cache &&
         chmod -R 777 /var/www/html/appWeb/storage /var/www/html/appWeb/bootstrap/cache &&
+        chgrp www-data /var/www/html/appWeb/.env &&
+        chmod 640 /var/www/html/appWeb/.env &&
         if [ -f /etc/apache2/ssl/origin.pem ] && [ -f /etc/apache2/ssl/origin.key ]; then
           echo '=== Certificado SSL detectado: ativando HTTPS na porta 443 ===' &&
           a2enmod ssl socache_shmcb >/dev/null &&
